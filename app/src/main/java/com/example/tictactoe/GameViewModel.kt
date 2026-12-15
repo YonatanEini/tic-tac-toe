@@ -20,7 +20,7 @@ class GameViewModel : ViewModel() {
         if (board[index] != "" || winner != null) return
         board = board.toMutableList().apply { set(index, currentPlayer) }
         winner = findWinner(board)
-        currentPlayer = if (currentPlayer == "X") "O" else "X"
+        if (winner == null) currentPlayer = if (currentPlayer == "X") "O" else "X"
     }
 
     fun playAgain() {

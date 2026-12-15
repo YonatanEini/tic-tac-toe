@@ -16,6 +16,10 @@ class GameTest {
         assertEquals("Draw", findWinner(listOf("X", "O", "X", "X", "O", "O", "O", "X", "X")))
 
     @Test
+    fun winOnLastMoveIsWinNotDraw() =
+        assertEquals("X", findWinner(listOf("X", "O", "X", "O", "X", "O", "O", "X", "X")))
+
+    @Test
     fun xWinsAndTakenCellIsIgnored() {
         val game = GameViewModel()
         game.onCellClick(0) // X
