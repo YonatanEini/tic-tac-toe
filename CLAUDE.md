@@ -12,7 +12,7 @@ Tic Tac Toe for two players on one Android device, written in Jetpack Compose. U
 ## File layout
 
 - `app/src/main/java/com/example/tictactoe/MainActivity.kt` - only `setContent`, `MaterialTheme`, and a call to `GameScreen`
-- `.../GameViewModel.kt` - game state and logic: 9 cells, current player, winner or draw, `onCellClick`, `reset`
+- `.../GameViewModel.kt` - game state and logic: 9 cells, current player, winner or draw, `onCellClick`, `playAgain`
 - `.../GameScreen.kt` - UI composables; the board and cells are stateless
 - `app/src/test/...` - one small JUnit test for the win and draw logic
 - The only XML is `AndroidManifest.xml` (Android requires it). The window theme is the built-in `@android:style/Theme.Material.Light.NoActionBar`, so there is no `res/` folder
