@@ -8,12 +8,12 @@ An Android app where two players take turns on one device and play Tic Tac Toe, 
 
 ## Requirements
 
-- [ ] Two players on one device. X plays first, O second.
-- [ ] The screen shows whose turn it is.
-- [ ] When the game ends, show the result (X wins, O wins, or draw) and a "Play again" button.
-- [ ] Rotating the phone mid-game does not reset the board.
-- [ ] UI is Compose and Material 3 only, no XML layouts.
-- [ ] `./gradlew assembleDebug` passes. No secrets in git.
+- [x] Two players on one device. X plays first, O second.
+- [x] The screen shows whose turn it is.
+- [x] When the game ends, show the result (X wins, O wins, or draw) and a "Play again" button.
+- [x] Rotating the phone mid-game does not reset the board.
+- [x] UI is Compose and Material 3 only, no XML layouts.
+- [x] `./gradlew assembleDebug` passes. No secrets in git.
 
 ## Screen
 
