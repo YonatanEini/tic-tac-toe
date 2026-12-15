@@ -15,6 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -44,13 +48,19 @@ fun GameContent(
     gameOver: Boolean,
     onCellClick: (Int) -> Unit,
     onPlayAgain: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
-        modifier = Modifier.fillMaxSize().padding(16.dp),
+        modifier = modifier.fillMaxSize().padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
     ) {
-        Text(status, style = MaterialTheme.typography.headlineMedium)
+        Text(
+            status,
+            style = MaterialTheme.typography.headlineMedium,
+            // TalkBack reads the new status (turn / result) when it changes.
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
         // weight(fill = false): the board takes the space left, so it also fits in landscape.
         Board(board, onCellClick, Modifier.weight(1f, fill = false))
         if (gameOver) {
@@ -68,12 +78,17 @@ fun Board(board: List<String>, onCellClick: (Int) -> Unit, modifier: Modifier = 
                     val index = row * 3 + col
                     Surface(
                         onClick = { onCellClick(index) },
-                        modifier = Modifier.weight(1f).fillMaxHeight().padding(4.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .padding(4.dp)
+                            // so TalkBack can name an empty cell
+                            .semantics { contentDescription = "Row ${row + 1}, column ${col + 1}, ${board[index].ifEmpty { "empty" }}" },
                         shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surfaceVariant,
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text(board[index], style = MaterialTheme.typography.displayLarge)
+                            Text(board[index], style = MaterialTheme.typography.displayMedium)
                         }
                     }
                 }
