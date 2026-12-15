@@ -4,7 +4,7 @@ Tic Tac Toe for two players on one Android device, written in Jetpack Compose. U
 
 ## Stack
 
-- Kotlin 1.9, AGP 8.5, single Gradle module `app`, package `com.example.tictactoe`
+- Kotlin 2.0, AGP 8.5, Gradle 8.7, JDK 17, single Gradle module `app`, package `com.example.tictactoe`
 - minSdk 24, compileSdk and targetSdk 34
 - Jetpack Compose (via Compose BOM) and Material 3
 - Dependencies in the version catalog `gradle/libs.versions.toml`
@@ -15,7 +15,7 @@ Tic Tac Toe for two players on one Android device, written in Jetpack Compose. U
 - `.../GameViewModel.kt` - game state and logic: 9 cells, current player, winner or draw, `onCellClick`, `reset`
 - `.../GameScreen.kt` - UI composables; the board and cells are stateless
 - `app/src/test/...` - one small JUnit test for the win and draw logic
-- The only XML is what Android requires: `AndroidManifest.xml` and the app theme in `res/values`
+- The only XML is `AndroidManifest.xml` (Android requires it). The window theme is the built-in `@android:style/Theme.Material.Light.NoActionBar`, so there is no `res/` folder
 
 ## Rules
 
