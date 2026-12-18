@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -88,7 +89,13 @@ fun Board(board: List<String>, onCellClick: (Int) -> Unit, modifier: Modifier = 
                         color = MaterialTheme.colorScheme.surfaceVariant,
                     ) {
                         Box(contentAlignment = Alignment.Center) {
-                            Text(board[index], style = MaterialTheme.typography.displayMedium)
+                            Text(
+                                board[index],
+                                style = MaterialTheme.typography.displayMedium,
+                                fontWeight = FontWeight.Bold,
+                                // X and O get different theme colors so the board is easy to read.
+                                color = if (board[index] == "X") MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.tertiary,
+                            )
                         }
                     }
                 }
