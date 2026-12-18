@@ -1,34 +1,66 @@
 # Review log
 
-Real mistakes the coding agent made in this project, how we found them, and how they were fixed. Commit hashes refer to this repository's history.
+Three real mistakes the coding agent made, how we noticed them, and how we fixed them. Commit hashes refer to this repository's history.
 
-## 1. gradlew was not executable
+---
 
-- **What went wrong:** The repo was created on Windows, so `gradlew` was committed with git mode `100644` (no executable bit). On macOS/Linux, `./gradlew assembleDebug` would fail with "permission denied".
-- **How we noticed:** Before review we ran `git ls-files -s gradlew` and saw `100644`.
-- **How we fixed it:** `git update-index --chmod=+x gradlew`, now mode `100755` (commit `364c811`, "Make gradlew executable for macOS/Linux"). `.gitattributes` (added in `6c56ae8`) also keeps `gradlew` with LF line endings, so the script runs on Unix shells.
+## 1. The game said "O's turn" after X had already won
 
-## 2. CLAUDE.md did not match the code
+**The mistake:** In `GameViewModel.kt`, `onCellClick` always switched the player, even after a winning move:
 
-- **What went wrong:** The agent wrote CLAUDE.md before the code. It listed a `reset` function, but the code calls it `playAgain`. The same draft said Kotlin 1.9 and an XML theme in `res/values`, but the build uses Kotlin 2.0 and the built-in platform theme, with no `res/` folder.
-- **How we noticed:** A requirements-check review agent compared the docs to the code.
-- **How we fixed it:** The stack line and theme line were corrected in `6c56ae8` ("Add Gradle build setup and manifest"), and the function name in `95595ab` ("Fix CLAUDE.md: function is playAgain, not reset").
-- **Lesson:** CLAUDE.md must be updated together with the code.
+```kotlin
+winner = findWinner(board)
+currentPlayer = if (currentPlayer == "X") "O" else "X"
+```
 
-## 3. Board was not usable with TalkBack
+When X won, `winner` became `"X"`, but `currentPlayer` still became `"O"`. The game was over, but the code said it was O's turn. The screen showed "X wins!", so the bug was hidden, but the state was wrong.
 
-- **What went wrong:** Empty cells were `Surface` buttons with `Text("")`, so TalkBack said only "Button", with no position. Changes to the status (turn, winner) were not announced.
-- **How we noticed:** A Compose code-review agent.
-- **How we fixed it:** Each cell got a `contentDescription` like "Row 1, column 1, empty" (or X/O), and the status `Text` got `liveRegion = LiveRegionMode.Polite` (commit `5d7f1ee`, "UI: TalkBack labels, Surface background, modifier param"). Checked on the emulator with a `uiautomator dump`, which showed `content-desc="Row 1, column 1, empty"`.
+**How we noticed:** While reviewing the code, we asked: "After someone wins, whose turn is it?" The answer should be "nobody", but the code said "O".
 
-## 4. No Material Surface, no modifier parameter
+**The fix** (commit `b68fef3`): switch the turn only while the game is still running.
 
-- **What went wrong:** `MainActivity` put `GameScreen` directly inside `MaterialTheme`. The background came from the XML window theme instead of the Material 3 color scheme, and text did not use theme colors. `GameContent` also had no `modifier` parameter, which is the Compose convention.
-- **How we noticed:** The Compose code-review agent.
-- **How we fixed it:** Wrapped `GameScreen` in `Surface(Modifier.fillMaxSize())` in `MainActivity` and added `modifier: Modifier = Modifier` to `GameContent` (same commit, `5d7f1ee`).
+```kotlin
+if (winner == null) currentPlayer = if (currentPlayer == "X") "O" else "X"
+```
 
-## 5. Turn switched after a win; no test for a 9th-move win
+We also added a unit test for a win on the last (9th) move, so it is counted as a win and not as a draw.
 
-- **What went wrong:** After a win, `currentPlayer` still switched to the other player. It was not visible on screen, but the state was wrong and hard to explain. No test covered a win on the 9th move, which must be a win, not a draw.
-- **How we noticed:** The requirements-check agent.
-- **How we fixed it:** The turn now switches only `if (winner == null)`, and we added the test `winOnLastMoveIsWinNotDraw` (commit `b68fef3`, "Keep turn after game over; test win on last move").
+---
+
+## 2. CLAUDE.md described a function that does not exist
+
+**The mistake:** The agent wrote CLAUDE.md before it wrote the code. CLAUDE.md said the ViewModel has a function called `reset`. The function in the code is called `playAgain`.
+
+**Why it matters:** CLAUDE.md is the instruction file the agent reads. If it names the wrong function, the next time we ask the agent for a change, it may look for `reset`, or add a second function that does the same thing.
+
+**How we noticed:** We compared CLAUDE.md with the code, line by line.
+
+**The fix** (commit `95595ab`): changed `reset` to `playAgain` in CLAUDE.md.
+
+**Lesson:** When the code changes, update CLAUDE.md in the same step.
+
+---
+
+## 3. The screen did not use the Material 3 colors
+
+**The mistake:** In `MainActivity.kt`, the agent put the game straight inside `MaterialTheme`:
+
+```kotlin
+MaterialTheme {
+    GameScreen()
+}
+```
+
+`MaterialTheme` only holds the colors. Something has to draw them. Without a `Surface`, the background came from the old Android window theme (plain gray-white), and the text was plain black, not the theme's text color. The brief asks for Material 3, so this was wrong.
+
+**How we noticed:** In a code review we asked: "Where does the background color come from?" The answer was "not from Material 3".
+
+**The fix** (commit `5d7f1ee`): wrap the screen in a `Surface`, which paints the theme's background and sets the theme's text color.
+
+```kotlin
+MaterialTheme {
+    Surface(Modifier.fillMaxSize()) {
+        GameScreen()
+    }
+}
+```
