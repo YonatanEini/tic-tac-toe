@@ -51,5 +51,5 @@ Demo video (2:24): https://drive.google.com/file/d/1nTJEbYYgL-B5-jN_I3IYBJjQ0WpG
 
 ## Students
 
-- <name>, <ID>
-- <name>, <ID>
+- יונתן עיני (Yonatan Eini), 325049237
+- אביב זרחיהו (Aviv Zerahiahu), 214237208
