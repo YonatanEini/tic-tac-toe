@@ -41,7 +41,7 @@ Under `app/src/test/java/com/example/tictactoe/`:
 
 ## Screen recording
 
-Demo video (1-3 min): <ADD LINK HERE>
+Demo video (2:24): https://drive.google.com/file/d/1nTJEbYYgL-B5-jN_I3IYBJjQ0WpGGqQ9/view
 
 ## Docs
 
